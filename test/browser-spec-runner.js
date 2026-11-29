@@ -160,6 +160,8 @@ showFeatureSupport,
         );
         result = result.replace(/ +$/, '');
         result += '\n    ' + repeat(' -------', compatibilities.length);
+
+        /* eslint-disable @stylistic/list-style */
         var C0_CONTROL_CODE_NAMES =
         [
             'NUL',  'SOH',  'STX',  'ETX',  'EOT',  'ENQ',  'ACK',  'BEL',
@@ -167,6 +169,8 @@ showFeatureSupport,
             'DLE',  'DC1',  'DC2',  'DC3',  'DC4',  'NAK',  'SYN',  'ETB',
             'CAN',  'EM',   'SUB',  'ESC',  'FS',   'GS',   'RS',   'US',
         ];
+        /* eslint-enable @stylistic/list-style */
+
         appendLengthsRange
         (
             0,
@@ -178,6 +182,8 @@ showFeatureSupport,
         );
         appendLengthsRange(32, 126);
         appendLengths('DEL', '\x7f');
+
+        /* eslint-disable @stylistic/list-style */
         var C1_CONTROL_CODE_NAMES =
         [
             'PAD',  'HOP',  'BPH',  'NBH',  'IND',  'NEL',  'SSA',  'ESA',
@@ -185,6 +191,8 @@ showFeatureSupport,
             'DCS',  'PU1',  'PU2',  'STS',  'CCH',  'MW',   'SPA',  'EPA',
             'SOS',  'SGCI', 'SCI',  'CSI',  'ST',   'OSC',  'PM',   'APC',
         ];
+        /* eslint-enable @stylistic/list-style */
+
         appendLengthsRange
         (
             128,

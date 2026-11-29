@@ -350,9 +350,7 @@ FeatureConstructor
     try
     {
         /* eslint-disable @typescript-eslint/no-require-imports */
-
         utilInspect = (require('node:util') as typeof util).inspect;
-
         /* eslint-enable @typescript-eslint/no-require-imports */
     }
     catch

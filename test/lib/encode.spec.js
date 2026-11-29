@@ -179,6 +179,7 @@ setTimeout,
                 'with runAs express',
                 function ()
                 {
+                    /* eslint-disable @stylistic/list-style */
                     var SPACING_CHAR_CODES =
                     [
                         0x9,    0xA,    0xB,    0xC,    0xD,    0x20,   0xA0,   0x1680,
@@ -186,6 +187,7 @@ setTimeout,
                         0x2008, 0x2009, 0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000,
                         0xFEFF,
                     ];
+                    /* eslint-enable @stylistic/list-style */
 
                     describe
                     (

@@ -1,5 +1,3 @@
-/* global DEBUG */
-
 import createClusteringPlan                             from '../clustering-plan';
 import { define }                                       from '../definers';
 import

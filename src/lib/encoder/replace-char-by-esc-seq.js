@@ -35,6 +35,7 @@ export default function replaceCharByEscSeq(codePoint)
 
 LOW_UNICODE_ESC_SEQ_CODES = createEmpty();
 
+/* eslint-disable @stylistic/list-style */
 [
     0x0f, 0x1f, 0x2f, 0x3f, 0x6f, 0x7f, 0xaf, 0xdf, 0xef,
     0xf0, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xfa,
@@ -46,3 +47,4 @@ LOW_UNICODE_ESC_SEQ_CODES = createEmpty();
         LOW_UNICODE_ESC_SEQ_CODES[codePoint] = null;
     }
 );
+/* eslint-enable @stylistic/list-style */

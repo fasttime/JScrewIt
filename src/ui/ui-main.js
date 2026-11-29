@@ -4,8 +4,6 @@ global
 JScrewIt,
 compMenu,
 controls,
-formatValue,
-formatValueType,
 inputArea,
 outputArea,
 stats,

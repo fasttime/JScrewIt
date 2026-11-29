@@ -31,7 +31,11 @@ await createConfig
         ignores:            ['src/ui/worker.js'],
         jsVersion:          5,
         languageOptions:
-        { ecmaVersion: 2015, globals: { WeakMap: 'readonly', atob: 'readonly', btoa: 'readonly' } },
+        {
+            ecmaVersion: 2015,
+            globals:
+            { DEBUG: 'readonly', WeakMap: 'readonly', atob: 'readonly', btoa: 'readonly' },
+        },
         plugins:            { internal: eslintPluginJScrewIt },
         processor:          new EslintEnvProcessor(),
         rules:              { 'internal/sorted-definitions': 'error' },

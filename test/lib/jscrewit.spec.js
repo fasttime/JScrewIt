@@ -961,12 +961,15 @@ self,
                 'replaces all static characters',
                 function ()
                 {
+                    /* eslint-disable @stylistic/list-style */
                     var array =
                     [
                         '+', '-', '.', '0', '1', '2', '3', '4', '5', '6',
                         '7', '8', '9', 'I', 'N', 'a', 'd', 'e', 'f', 'i',
                         'l', 'n', 'r', 's', 't', 'u', 'y',
                     ];
+                    /* eslint-enable @stylistic/list-style */
+
                     var encoder = JScrewIt.debug.createEncoder();
                     var output =
                     encoder._replaceStringArray(array, [{ joiner: '', separator: '[]' }]);
