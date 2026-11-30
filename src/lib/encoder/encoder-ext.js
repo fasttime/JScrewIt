@@ -73,6 +73,8 @@ var REPLACERS =
     },
 };
 
+var REPLACE_STR_OPTIONS = { optimize: true };
+
 export var STRATEGIES;
 
 function callStrategies(encoder, input, options, strategyNames, unitPath)
@@ -334,11 +336,11 @@ function createStrCodesEncoding(encoder, inputData, fromCharCode, splitter, radi
                     maxLength,
                     encoder.resolveConstant('Function').replacement,
                     '(',
-                    encoder.replaceString(str, { optimize: true }),
+                    encoder.replaceString(str, REPLACE_STR_OPTIONS),
                     '+',
                     strCodeArrayStr,
                     '+',
-                    encoder.resolveCharacter(')').replacement,
+                    encoder.replaceString(')'),
                     ')()'
                 );
             }

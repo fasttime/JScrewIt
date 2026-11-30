@@ -21,8 +21,8 @@ jobs:
     - run: |
         npm install
         npm run --workspaces make
-        gulp lint
-        gulp bundle:lib
+        npx gulp lint
+        npx gulp bundle:lib
     - uses: actions/upload-artifact@v7
       with:
         name: lib

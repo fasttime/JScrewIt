@@ -13,7 +13,7 @@ import { registerOptimizer }            from '../encoder/optimizer';
 import { SCREW_AS_STRING }              from '../screw-buffer';
 import { SimpleSolution, SolutionType } from '../solution';
 
-var REPLACE_STRING_OPTIONS = { optimize: true, screwMode: SCREW_AS_STRING };
+var REPLACE_COIL_OPTIONS = { optimize: true, screwMode: SCREW_AS_STRING };
 
 function appendLengthOf(solution)
 {
@@ -74,7 +74,7 @@ function createOptimizer(encoder)
         }
         var source = coilChars.join();
         var coil = coilChars.join('');
-        var coilReplacement = encoder.replaceString(coil, REPLACE_STRING_OPTIONS);
+        var coilReplacement = encoder.replaceString(coil, REPLACE_COIL_OPTIONS);
         var replacement = headReplacement + '(' + coilReplacement + ')';
         var solution = new SimpleSolution(source, replacement, SolutionType.OBJECT);
         return solution;

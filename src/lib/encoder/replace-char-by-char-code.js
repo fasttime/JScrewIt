@@ -1,9 +1,12 @@
 import { FROM_CHAR_CODE } from '../definitions';
 
+var REPLACE_FROM_CHAR_CODE_OPTIONS = { optimize: true };
+
 export default function replaceCharByCharCode(codePoint)
 {
+    var stringReplacement = this._replaceExpr('String');
     var fromCharCode = codePoint < 0x10000 ? this.findDefinition(FROM_CHAR_CODE) : 'fromCodePoint';
-    var fromCharCodeReplacement = this.replaceString(fromCharCode, { optimize: true });
+    var fromCharCodeReplacement = this.replaceString(fromCharCode, REPLACE_FROM_CHAR_CODE_OPTIONS);
     var arg;
     if (codePoint === 0)
         arg = '[]';
@@ -15,6 +18,6 @@ export default function replaceCharByCharCode(codePoint)
         arg = '"' + codePoint + '"';
     var argReplacement = this._replaceExpr(arg);
     var replacement =
-    this._replaceExpr('String') + '[' + fromCharCodeReplacement + '](' + argReplacement + ')';
+    stringReplacement + '[' + fromCharCodeReplacement + '](' + argReplacement + ')';
     return replacement;
 }
