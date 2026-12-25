@@ -40,7 +40,7 @@
     "docs": "gulp docs",
     "feature-info": "node dev/feature-info.mjs",
     "release": "npm version -m 'release %s' --tag-version-prefix=",
-    "test": "mocha --check-leaks --ui=ebdd test/{*,*/*,*/*/*}.spec.js"
+    "test": "mocha --check-leaks --ui=ebdd \"test/{*,*/*,*/*/*}.spec.js\""
   },
   "devDependencies": {
     "@cucumber/gherkin": "latest",
@@ -67,7 +67,6 @@
     "handlebars": "latest",
     "mocha": "4",
     "mocha-bar": "latest",
-    "postrequire": "latest",
     "rollup": "latest",
     "rollup-plugin-cleanup": "latest",
     "rollup-plugin-polyfill-node": "latest",
@@ -79,6 +78,7 @@
     "uglify-js": "3.19.1"
   },
   "engines": {
+    "bun": ">=1.5",
     "node": ">=20"
   },
   "workspaces": [

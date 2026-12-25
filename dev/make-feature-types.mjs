@@ -55,6 +55,7 @@ export default
         'Safari',
         'Opera',
         'Node.js',
+        'Bun',
     ];
 
     const ENGINE_SUPPORT_POLICY_LINK =

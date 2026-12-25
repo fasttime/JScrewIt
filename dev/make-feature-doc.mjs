@@ -67,6 +67,7 @@ export default
         ['Internet Explorer'],
         ['Safari'],
         ['Node.js'],
+        ['Bun'],
     ];
 
     function getComponentEntries(assignmentMap)
