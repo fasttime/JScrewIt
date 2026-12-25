@@ -20,7 +20,7 @@ function allowImportsOnlyFrom(files, ...dirs)
 
 const ebddPlugins = { ebdd: eslintPluginEBDD };
 const gitignoreFile = join(import.meta.dirname, '.gitignore');
-const overrideConfig =
+const config =
 await createConfig
 (
     includeIgnoreFile(gitignoreFile, { gitignoreResolution: true }),
@@ -32,9 +32,8 @@ await createConfig
         jsVersion:          5,
         languageOptions:
         {
-            ecmaVersion: 2015,
-            globals:
-            { DEBUG: 'readonly', WeakMap: 'readonly', atob: 'readonly', btoa: 'readonly' },
+            ecmaVersion:    2015,
+            globals:        { WeakMap: 'readonly', atob: 'readonly', btoa: 'readonly' },
         },
         plugins:            { internal: eslintPluginJScrewIt },
         processor:          new EslintEnvProcessor(),
@@ -51,7 +50,8 @@ await createConfig
         processor:          new EslintEnvProcessor(),
     },
     {
-        files:              ['*.js', 'test/patch-cov-source.js', 'tools/**/*.js'],
+        files:
+        ['*.js', 'test/node-jscrewit-test.js', 'test/patch-cov-source.js', 'tools/**/*.js'],
         jsVersion:          2025,
         languageOptions:    { globals: globals.node, sourceType: 'commonjs' },
     },
@@ -69,7 +69,8 @@ await createConfig
     {
         files:              ['test/**/*.js'],
         jsVersion:          5,
-        ignores:            ['test/patch-cov-source.js', 'test/tools/**/*.js'],
+        ignores:
+        ['test/node-jscrewit-test.js', 'test/patch-cov-source.js', 'test/tools/**/*.js'],
         languageOptions:    { sourceType: 'script' },
         plugins:            ebddPlugins,
         processor:          new EslintEnvProcessor({ plugins: ebddPlugins }),
@@ -123,4 +124,4 @@ await createConfig
     },
 );
 
-export default overrideConfig;
+export default config;

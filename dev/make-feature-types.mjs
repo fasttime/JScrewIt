@@ -1,13 +1,6 @@
-import { Feature } from '#jscrewit';
-import
-{
-    calculateAvailabilityInfo,
-    getAvailabilityByFeature,
-    getDescription,
-    joinWithAnd,
-    joinWithOr,
-    needsUnavailNote,
-}
+import { isDeepStrictEqual }    from 'node:util';
+import { Feature }              from '#jscrewit';
+import { describeSpan, getAvailabilitySpans, joinWithAnd, joinWithOr }
 from './internal/engine-data.mjs';
 
 const INDENT = '    ';
@@ -50,14 +43,6 @@ function getAliasesOf(featureObj)
     return aliases;
 }
 
-function getAvailabilityByRestriction(attributeName, family)
-{
-    const availabilityInfo =
-    calculateAvailabilityInfo
-    (family, engineFeatureObj => attributeName in engineFeatureObj.attributes);
-    return availabilityInfo;
-}
-
 export default
 () =>
 {
@@ -82,7 +67,9 @@ export default
             if (report)
             {
                 result += ` This feature is not available ${environmentDescription}`;
-                if (report !== true)
+                // The engines are left implicit if the restriction applies wherever the feature is
+                // available.
+                if (report !== true && !isDeepStrictEqual(report, availability))
                     result += ` in ${joinWithAnd(report)}`;
                 result += '.';
             }
@@ -101,50 +88,47 @@ export default
         return result;
     }
 
-    function getForcedStrictModeReport({ attributes: { 'forced-strict-mode': restriction } })
+    function getForcedStrictModeReport
+    ({ attributes: { 'forced-strict-mode': restriction }, name: featureName })
     {
-        const report =
-        restriction !== undefined && reportAsList(restriction, getAvailabilityByRestriction);
+        const report = restriction !== undefined && reportByRestriction(featureName, restriction);
         return report;
     }
 
-    function getWebWorkerReport({ attributes: { 'web-worker': restriction } })
+    function getWebWorkerReport({ attributes: { 'web-worker': restriction }, name: featureName })
     {
         const report =
         restriction !== undefined &&
         (
             restriction === 'web-worker-restriction' ||
-            reportAsList(restriction, getAvailabilityByRestriction)
+            reportByRestriction(featureName, restriction)
         );
         return report;
     }
 
-    function reportAsList(property, filter)
+    function reportAsList(filterFeature)
     {
         const availability =
         FAMILIES.map
         (
             family =>
             {
-                const availabilityInfo = filter(property, family);
-                const { firstAvail } = availabilityInfo;
-                if (firstAvail != null)
+                const spans = getAvailabilitySpans(family, filterFeature);
+                const availSpans = spans.filter(({ avail }) => avail);
+                if (availSpans.length)
                 {
-                    const { firstUnavail } = availabilityInfo;
-                    const compatibilities = Feature.FAMILIES[family];
                     let availEntry = family;
-                    if (firstAvail)
+                    if (spans.length > 1)
                     {
-                        const description =
-                        getDescription(compatibilities, firstAvail, firstUnavail, true);
+                        let description;
+                        if (spans[0].avail && availSpans.length === 1)
+                            description = `before ${spans[1].entries[0].from}`;
+                        else
+                        {
+                            const spanDescriptions = availSpans.map(describeSpan);
+                            description = joinWithAnd(spanDescriptions);
+                        }
                         availEntry += ` ${description}`;
-                    }
-                    if (needsUnavailNote(compatibilities, firstAvail, firstUnavail))
-                    {
-                        const description =
-                        getDescription(compatibilities, firstUnavail, undefined, false);
-                        if (description)
-                            availEntry += ` before ${description}`;
                     }
                     return availEntry;
                 }
@@ -152,6 +136,17 @@ export default
         )
         .filter(availEntry => availEntry != null);
         return availability;
+    }
+
+    function reportByRestriction(featureName, attributeName)
+    {
+        const report =
+        reportAsList
+        (
+            engineFeatureObj =>
+            engineFeatureObj.includes(featureName) && attributeName in engineFeatureObj.attributes,
+        );
+        return report;
     }
 
     const compositeFeatureNames = [];
@@ -169,14 +164,13 @@ export default
                 descriptionLines.push(...escapeMultiline(featureDescription));
                 if (elementary)
                 {
-                    const availability = reportAsList(featureName, getAvailabilityByFeature);
+                    const availability =
+                    reportAsList(engineFeatureObj => engineFeatureObj.includes(featureName));
                     const webWorkerReport = getWebWorkerReport(featureObj);
                     const forcedStrictModeReport = getForcedStrictModeReport(featureObj);
-                    {
-                        const formattedAvailability =
-                        formatAvailability(availability, webWorkerReport, forcedStrictModeReport);
-                        descriptionLines.push('@remarks', formattedAvailability);
-                    }
+                    const formattedAvailability =
+                    formatAvailability(availability, webWorkerReport, forcedStrictModeReport);
+                    descriptionLines.push('@remarks', formattedAvailability);
                 }
                 else
                 {
@@ -188,12 +182,11 @@ export default
                         const aliases = getAliasesOf(featureObj);
                         if (aliases.length)
                         {
-                            const formattedAliases =
-                            joinWithOr(aliases.map(alias => `\`${alias}\``));
+                            const quotedAliases = aliases.map(alias => `\`${alias}\``);
                             const formattedFeatureName = `\`${featureName}\``;
                             remarks +=
-                            ` Use ${formattedAliases} instead of ${formattedFeatureName} for ` +
-                            'long term support.';
+                            ` Use ${joinWithOr(quotedAliases)} instead of ${formattedFeatureName
+                            } for long term support.`;
                         }
                         descriptionLines.push
                         (

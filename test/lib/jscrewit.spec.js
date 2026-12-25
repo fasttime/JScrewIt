@@ -198,19 +198,6 @@ self,
         'Encoder#_encodeByCodePoints',
         function ()
         {
-            function isUnicodeRegExpSupported()
-            {
-                try
-                {
-                    RegExp('', 'u');
-                }
-                catch (error)
-                {
-                    return false;
-                }
-                return true;
-            }
-
             emuIt
             (
                 'returns correct JSFuck for long input',
@@ -225,11 +212,7 @@ self,
                     expect(emuEval(this.test.emuFeatureNames, output)).toBe(input);
                 }
             );
-            emuIt.when
-            (
-                typeof module !== 'undefined' &&
-                (isUnicodeRegExpSupported() || String.prototype.codePointAt)
-            )
+            emuIt.when(typeof module !== 'undefined')
             (
                 'works well in legacy mode',
                 Feature.FROM_CODE_POINT,
@@ -786,7 +769,7 @@ self,
         'Encoder#_replaceExpr',
         function ()
         {
-            it.when(typeof module !== 'undefined' && global.WeakRef)
+            it.when(typeof module !== 'undefined')
             (
                 'works well when weak references are not supported',
                 function ()
@@ -813,19 +796,6 @@ self,
         'Encoder#replaceString',
         function ()
         {
-            function isStickyRegExpSupported()
-            {
-                try
-                {
-                    RegExp('', 'y');
-                }
-                catch (error)
-                {
-                    return false;
-                }
-                return true;
-            }
-
             it
             (
                 'supports toString clustering',
@@ -882,7 +852,7 @@ self,
                     expect(actual).toBeUndefined();
                 }
             );
-            it.when(typeof module !== 'undefined' && isStickyRegExpSupported())
+            it.when(typeof module !== 'undefined')
             (
                 'works well in legacy mode',
                 function ()

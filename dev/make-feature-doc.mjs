@@ -1,6 +1,5 @@
-import { Feature } from '#jscrewit';
-import { getAvailabilityByFeature, getDescription, joinWithAnd, needsUnavailNote }
-from './internal/engine-data.mjs';
+import { Feature }                                          from '#jscrewit';
+import { describeSpan, getAvailabilitySpans, joinWithAnd }  from './internal/engine-data.mjs';
 
 function formatFeatureName(featureName)
 {
@@ -10,18 +9,19 @@ function formatFeatureName(featureName)
     return result;
 }
 
-function getCombinedDescription(families, start, end)
+function describeFamilies(families, filterFeature, avail)
 {
-    function getVersionedName(name)
+    function getVersionedName(family)
     {
-        const compatibilities = Feature.FAMILIES[name];
-        const description = getDescription(compatibilities, start, end, true);
-        const versionedName = description ? `${name} ${description}` : name;
+        const spans =
+        getAvailabilitySpans(family, filterFeature).filter(span => span.avail === avail);
+        const spanDescriptions = spans.map(describeSpan);
+        const versionedName = `${family} ${joinWithAnd(spanDescriptions)}`;
         return versionedName;
     }
 
-    const combinedDescription = families.map(getVersionedName).join(', ');
-    return combinedDescription;
+    const description = families.map(getVersionedName).join(', ');
+    return description;
 }
 
 function getImpliers(featureName, assignmentMap)
@@ -38,25 +38,21 @@ function getImpliers(featureName, assignmentMap)
 
 function getVersioningFor(featureName, families)
 {
+    const filterFeature = engineFeatureObj => engineFeatureObj.includes(featureName);
     const [anyFamily] = families;
-    const availabilityInfo = getAvailabilityByFeature(featureName, anyFamily);
-    const { firstAvail } = availabilityInfo;
-    if (firstAvail != null)
+    const spans = getAvailabilitySpans(anyFamily, filterFeature);
+    if (spans.some(({ avail }) => avail))
     {
-        const { firstUnavail } = availabilityInfo;
-        const notes = [];
-        if (firstAvail)
+        let versioning = '';
+        if (spans.length > 1)
         {
-            const availNote = getCombinedDescription(families, firstAvail, firstUnavail);
-            notes.push(availNote);
+            // A feature available in the first supported version is described by the versions that
+            // lack it, any other feature by the versions that have it.
+            const [{ avail }] = spans;
+            versioning = describeFamilies(families, filterFeature, !avail);
+            if (avail)
+                versioning = `not in ${versioning}`;
         }
-        const compatibilities = Feature.FAMILIES[anyFamily];
-        if (needsUnavailNote(compatibilities, firstAvail, firstUnavail))
-        {
-            const unavailNote = `not in ${getCombinedDescription(families, firstUnavail)}`;
-            notes.push(unavailNote);
-        }
-        const versioning = notes.join(', ');
         return versioning;
     }
 }
@@ -80,15 +76,15 @@ export default
         for (const featureName of featureNames)
         {
             let componentEntry = formatFeatureName(featureName);
-            const assigments = assignmentMap[featureName];
-            const { impliers, versioning } = assigments;
+            const assignments = assignmentMap[featureName];
+            const { impliers, versioning } = assignments;
             if (versioning || impliers)
             {
                 componentEntry += ' (';
                 if (impliers)
                 {
-                    const featureNameList = joinWithAnd(impliers.map(formatFeatureName));
-                    componentEntry += `implied by ${featureNameList}`;
+                    const formattedFeatureNames = impliers.map(formatFeatureName);
+                    componentEntry += `implied by ${joinWithAnd(formattedFeatureNames)}`;
                     if (versioning)
                         componentEntry += '; ';
                 }
@@ -126,7 +122,7 @@ export default
                 if (impliers)
                     assignmentMap[featureName].impliers = impliers;
             }
-            const label = getCombinedDescription(families);
+            const label = describeFamilies(families, () => true, true);
             const componentEntries = getComponentEntries(assignmentMap);
             const featureRow = { label, componentEntries };
             return featureRow;
