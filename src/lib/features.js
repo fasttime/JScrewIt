@@ -708,7 +708,7 @@ var featureInfos =
     NODE_20:
     {
         families:   ['Node.js'],
-        versions:   ['20-21'],
+        versions:   ['20.0-20.18|21'],
         includes:
         [
             'ARRAY_ITERATOR',
@@ -729,6 +729,12 @@ var featureInfos =
             'V8_SRC',
         ],
         attributes: { 'char-increment-restriction': null },
+    },
+    NODE_20_19:
+    {
+        inherits: 'NODE_20',
+        versions: ['20.19-20.x'],
+        includes: { SHORT_LOCALES: false },
     },
     NODE_22:
     {

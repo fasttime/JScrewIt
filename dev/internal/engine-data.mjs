@@ -1,91 +1,87 @@
-import { isDeepStrictEqual }    from 'node:util';
-import { Feature }              from '#jscrewit';
+import { Feature } from '#jscrewit';
 
 const AND_FORMATTER = new Intl.ListFormat('en');
 const OR_FORMATTER  = new Intl.ListFormat('en', { type: 'disjunction' });
 
-const availabilityInfoMap = { __proto__: null };
-
-export function calculateAvailabilityInfo(family, filterFeature)
+function compareVersions(version1, version2)
 {
-    let firstAvail;
-    let firstUnavail;
-    Feature.FAMILIES[family].forEach
-    (
-        ({ featureName }, compatibilityIndex) =>
-        {
-            const engineFeatureObj = Feature[featureName];
-            if (filterFeature(engineFeatureObj))
-                firstAvail ??= compatibilityIndex;
-            else
-            {
-                if (firstAvail != null && firstUnavail == null)
-                    firstUnavail = compatibilityIndex;
-            }
-        },
-    );
-    const availabilityInfo = { firstAvail, firstUnavail };
-    return availabilityInfo;
+    const parts1 = version1.split('.');
+    const parts2 = version2.split('.');
+    const length = Math.max(parts1.length, parts2.length);
+    for (let index = 0; index < length; index++)
+    {
+        const diff = (parts1[index] ?? 0) - (parts2[index] ?? 0);
+        if (diff)
+            return diff;
+    }
+    return 0;
 }
 
-export const getAvailabilityByFeature =
-(featureName, family) =>
+/**
+ * Describes a span of versions of an engine family, without the family name, e.g. "22.0–22.11",
+ * "23.3+" or "11 on Windows 7 and on Windows 8".
+ */
+export function describeSpan({ entries })
 {
-    const availabilityInfoCache = availabilityInfoMap[family] ??= { __proto__: null };
-    const availabilityInfo =
-    availabilityInfoCache[featureName] ??=
-    calculateAvailabilityInfo(family, engineFeatureObj => engineFeatureObj.includes(featureName));
-    return availabilityInfo;
-};
-
-export function getDescription(compatibilities, start, end, appendPlus)
-{
-    const describedCompatibilities = compatibilities.slice(start, end);
-    const [{ tag, versions }] = describedCompatibilities;
-    const [firstVersion] = versions;
-    let description = typeof firstVersion === 'string' ? firstVersion : firstVersion.from;
-    if (isOldAndLatestVersion(versions))
-    {
-        if (typeof firstVersion !== 'string')
-            description += `–${firstVersion.to}`;
-        const lastVersion = versions.at(-1);
-        description += ` and ${typeof lastVersion === 'string' ? lastVersion : lastVersion.from}`;
-    }
+    const [{ from, tag }] = entries;
+    const { to } = entries.at(-1);
+    let description = from;
+    if (to == null)
+        description += '+';
+    else if (to !== from)
+        description += `–${to}`;
     if (tag != null)
     {
-        const tags = describedCompatibilities.map(({ tag }) => tag).filter(tag => tag != null);
+        const tags = entries.map(({ tag }) => tag).filter(tag => tag != null);
         description += ` ${joinWithAnd(tags)}`;
     }
-    if (appendPlus && !isLastVersion(describedCompatibilities, 0))
-        description += '+';
     return description;
 }
 
-function getLastVersionNumber(compatibilities, index)
+/**
+ * Partitions the versions of an engine family into spans.
+ * A span is a maximal sequence of consecutive versions that are either all matched or all not
+ * matched by a specified engine feature filter.
+ * Spans are returned in ascending version order.
+ */
+export function getAvailabilitySpans(family, filterFeature)
 {
-    const { versions } = compatibilities.at(index);
-    let version = versions.at(-1);
-    if (typeof version !== 'string')
+    const entries =
+    Feature.FAMILIES[family]
+    .flatMap
+    (
+        ({ featureName, tag, versions }) =>
+        {
+            const featureObj = Feature[featureName];
+            const avail = filterFeature(featureObj);
+            const entries =
+            versions.map
+            (
+                version =>
+                {
+                    const { from, to } =
+                    typeof version === 'string' ? { from: version, to: version } : version;
+                    const entry = { avail, from, tag, to };
+                    return entry;
+                },
+            );
+            return entries;
+        },
+    )
+    .sort(({ from: from1 }, { from: from2 }) => compareVersions(from1, from2));
+    const spans = [];
+    let span;
+    for (const entry of entries)
     {
-        version = version.to;
-        if (version !== null) return NaN;
+        const { avail } = entry;
+        if (avail !== span?.avail)
+        {
+            span = { avail, entries: [] };
+            spans.push(span);
+        }
+        span.entries.push(entry);
     }
-    return version;
-}
-
-function isLastVersion(compatibilities, compatibilityIndex)
-{
-    const versionNumber = getLastVersionNumber(compatibilities, compatibilityIndex);
-    const lastVersionNumber = getLastVersionNumber(compatibilities, -1);
-    const returnValue = versionNumber === lastVersionNumber;
-    return returnValue;
-}
-
-function isOldAndLatestVersion(versions)
-{
-    if (versions.length === 1) return false;
-    const lastVersion = versions.at(-1);
-    return typeof lastVersion !== 'string' && lastVersion.to == null;
+    return spans;
 }
 
 export function joinWithAnd(array)
@@ -97,14 +93,5 @@ export function joinWithAnd(array)
 export function joinWithOr(array)
 {
     const returnValue = OR_FORMATTER.format(array);
-    return returnValue;
-}
-
-export function needsUnavailNote(compatibilities, firstAvail, firstUnavail)
-{
-    const returnValue =
-    firstUnavail &&
-    !isDeepStrictEqual
-    (compatibilities[firstAvail].versions, compatibilities[firstUnavail].versions);
     return returnValue;
 }

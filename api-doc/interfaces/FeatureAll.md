@@ -362,7 +362,7 @@ The ability to use unary increment operators with string characters, like in \( 
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Internet Explorer, Safari, Opera, and Node.js. This feature is not available when strict mode is enforced in Chrome, Edge, Firefox, Internet Explorer, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Internet Explorer, Safari, Opera, and Node.js. This feature is not available when strict mode is enforced.
 
 ***
 
@@ -496,7 +496,15 @@ Available in Firefox, Internet Explorer, and Safari.
 
 > **NODE\_20**: [`PredefinedFeature`](PredefinedFeature.md)
 
-Features available in Node.js 20 to 21.
+Features available in Node.js 20.0 to 20.18 and Node.js 21.
+
+***
+
+### NODE\_20\_19
+
+> **NODE\_20\_19**: [`PredefinedFeature`](PredefinedFeature.md)
+
+Features available in Node.js 20.19 to 20.x.
 
 ***
 
@@ -646,7 +654,7 @@ Support for the two-letter locale name "ar" to format decimal numbers as Arabic 
 
 #### Remarks
 
-Available in Firefox before 134, Internet Explorer, and Node.js before 22.12–22.x and 23.3.
+Available in Firefox before 134, Internet Explorer, and Node.js 20.0–20.18, 21–22.11, and 23.0–23.2.
 
 ***
 
