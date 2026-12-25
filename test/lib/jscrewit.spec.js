@@ -30,6 +30,11 @@ self,
                 'is set up correctly in the browser',
                 function ()
                 {
+                    if (typeof module !== 'undefined')
+                    {
+                        // In Bun, self is a predefined global.
+                        var selfDescriptor = Object.getOwnPropertyDescriptor(global, 'self');
+                    }
                     try
                     {
                         if (typeof module !== 'undefined')
@@ -42,7 +47,12 @@ self,
                     finally
                     {
                         if (typeof module !== 'undefined')
-                            delete global.self;
+                        {
+                            if (selfDescriptor)
+                                Object.defineProperty(global, 'self', selfDescriptor);
+                            else
+                                delete global.self;
+                        }
                     }
                 }
             );

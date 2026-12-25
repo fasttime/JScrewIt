@@ -16,6 +16,7 @@ export default function createEngineSelectionBox()
         'Safari',
         'Opera',
         'Node.js',
+        'Bun',
     ];
 
     var FORCED_STRICT_MODE_CAPTION = 'Generate strict mode code';

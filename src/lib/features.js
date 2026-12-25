@@ -511,7 +511,7 @@ var featureInfos =
     {
         description:
         'Features available in all browsers.\n' +
-        'No support for Node.js.',
+        'No support for Node.js or Bun.',
         includes: ['INCR_CHAR', 'STATUS', 'WINDOW'],
         attributes:
         {
@@ -524,7 +524,8 @@ var featureInfos =
     {
         description:
         'All new browsers\' features.\n' +
-        'Not compatible with Node.js, Internet Explorer, and old versions of supported browsers.',
+        'Not compatible with Node.js, Bun, Internet Explorer, and old versions of supported ' +
+        'browsers.',
         includes:
         [
             'ARRAY_ITERATOR',
@@ -551,6 +552,30 @@ var featureInfos =
             'non-ie-restriction':           null,
             'web-worker-restriction':       null,
         },
+    },
+    BUN_1_5:
+    {
+        families:   ['Bun'],
+        versions:   ['1.5-'],
+        includes:
+        [
+            'ARRAY_ITERATOR',
+            'ARROW',
+            'AT',
+            'ESC_HTML_QUOT',
+            'FLAT',
+            'FROM_CODE_POINT',
+            'FUNCTION_19_LF',
+            'INCR_CHAR',
+            'ITERATOR_HELPER',
+            'LOCALE_INFINITY',
+            'LOCALE_NUMERALS_EXT',
+            'NAME',
+            'RUSSIAN_INFINITY',
+            'SELF',
+            'V8_SRC',
+        ],
+        attributes: { 'char-increment-restriction': null },
     },
     CHROME_PREV:
     {

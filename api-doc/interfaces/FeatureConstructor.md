@@ -128,7 +128,7 @@ The property that the string representation of Array.prototype.entries\(\) evalu
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -144,7 +144,7 @@ Support for arrow functions.
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -160,7 +160,7 @@ Existence of the native functions Array.prototype.at and String.prototype.at.
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -202,11 +202,23 @@ Available in Chrome, Edge, Firefox, Safari, and Opera. This feature is not avail
 
 Features available in all browsers.
 
-No support for Node.js.
+No support for Node.js or Bun.
 
 #### Inherited from
 
 [`FeatureAll`](FeatureAll.md).[`BROWSER`](FeatureAll.md#browser)
+
+***
+
+### BUN\_1\_5
+
+> **BUN\_1\_5**: [`PredefinedFeature`](PredefinedFeature.md)
+
+Features available in Bun 1.5 or later.
+
+#### Inherited from
+
+[`FeatureAll`](FeatureAll.md).[`BUN_1_5`](FeatureAll.md#bun_1_5)
 
 ***
 
@@ -280,7 +292,7 @@ An alias for `CHROME_122`.
 
 All new browsers' features.
 
-Not compatible with Node.js, Internet Explorer, and old versions of supported browsers.
+Not compatible with Node.js, Bun, Internet Explorer, and old versions of supported browsers.
 
 #### Inherited from
 
@@ -334,7 +346,7 @@ The property that double quotation marks in the argument of String.prototype.fon
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -470,7 +482,7 @@ Existence of the native function Array.prototype.flat.
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -486,7 +498,7 @@ Existence of the function String.fromCodePoint.
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -502,7 +514,7 @@ A string representation of dynamically generated functions where the character a
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -600,7 +612,7 @@ The ability to use unary increment operators with string characters, like in \( 
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Internet Explorer, Safari, Opera, and Node.js. This feature is not available when strict mode is enforced.
+Available in Chrome, Edge, Firefox, Internet Explorer, Safari, Opera, Node.js, and Bun. This feature is not available when strict mode is enforced.
 
 #### Inherited from
 
@@ -616,7 +628,7 @@ Availability of iterator helpers having the string representation "\[object Iter
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox 131+, Safari 18.4+, Opera, and Node.js 22.0+.
+Available in Chrome, Edge, Firefox 131+, Safari 18.4+, Opera, Node.js 22.0+, and Bun.
 
 #### Inherited from
 
@@ -632,7 +644,7 @@ Language sensitive string representation of Infinity as "∞".
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Internet Explorer 11 on Windows 10, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Internet Explorer 11 on Windows 10, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -666,7 +678,7 @@ Localized number formatting including the output of the first three letters in t
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Internet Explorer 11 on Windows 10, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Internet Explorer 11 on Windows 10, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -714,7 +726,7 @@ Existence of the name property for functions.
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -730,7 +742,7 @@ A string representation of native functions typical for V8 or for Internet Explo
 
 #### Remarks
 
-Available in Chrome, Edge, Internet Explorer, Opera, and Node.js.
+Available in Chrome, Edge, Internet Explorer, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -748,7 +760,7 @@ A remarkable trait of this feature is the lack of line feed characters at the be
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -878,7 +890,7 @@ Russian string representation of Infinity as "∞".
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Internet Explorer 11 on Windows 8 and on Windows 10, Safari, Opera, and Node.js.
+Available in Chrome, Edge, Firefox, Internet Explorer 11 on Windows 8 and on Windows 10, Safari, Opera, Node.js, and Bun.
 
 #### Inherited from
 
@@ -976,7 +988,7 @@ Existence of the global object self whose string representation starts with "\[o
 
 #### Remarks
 
-Available in Chrome, Edge, Firefox, Internet Explorer, Safari, and Opera.
+Available in Chrome, Edge, Firefox, Internet Explorer, Safari, Opera, and Bun.
 
 #### Inherited from
 
@@ -1026,7 +1038,7 @@ Remarkable traits are the lack of line feed characters at the beginning and at t
 
 #### Remarks
 
-Available in Chrome, Edge, Opera, and Node.js.
+Available in Chrome, Edge, Opera, Node.js, and Bun.
 
 #### Inherited from
 

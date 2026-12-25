@@ -131,7 +131,7 @@ API Reference.
 ### Features
 
 One peculiarity of JScrewIt is the ability to generate JSFuck code that is customized for a
-particular set of JavaScript engines (web browsers or Node.js).
+particular set of JavaScript engines (web browsers, Node.js or Bun).
 This optimized code is shorter than generic JSFuck code but does not work everywhere.
 To make use of this optimization, we have to specify which *features* the decoder engine is expected
 to support.
@@ -240,6 +240,8 @@ JScrewIt itself and the code it generates are compatible with the JavaScript eng
 Explorer 11
 <br>
  ![Node.js](https://api.iconify.design/mdi/nodejs.svg) Node.js 20+
+<br>
+ ![Bun](https://api.iconify.design/simple-icons/bun.svg) Bun 1.5+
 
 JScrewIt 3 drops compatibility with engines not supported by jQuery 4, including Internet Explorer 9
 and 10, the Android Stock Browser, and older Safari and Node.js versions.
@@ -259,8 +261,8 @@ supported at any time, as detailed below.
 Expect compatibility with these browsers to change in future releases of JScrewIt, while the current
 browser versions become replaced by newer ones.
 
-Compatibility with Internet Explorer 11 and Node.js is stable and not expected to change until the
-next major release of JScrewIt.
+Compatibility with Internet Explorer 11, Node.js and Bun is stable and not expected to change until
+the next major release of JScrewIt.
 
 ### Known Limitations
 
