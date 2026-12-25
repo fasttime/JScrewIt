@@ -226,20 +226,20 @@ their intersection.
 
 JScrewIt itself and the code it generates are compatible with the JavaScript engines listed below.
 
- ![Chrome](https://api.iconify.design/mdi:google-chrome.svg) Chrome 122+
+ ![Chrome](https://api.iconify.design/mdi/google-chrome.svg) Chrome 122+
 <br>
- ![Safari](https://api.iconify.design/mdi:apple-safari.svg) Safari 18.0+
+ ![Safari](https://api.iconify.design/mdi/apple-safari.svg) Safari 18.0+
 <br>
- ![Edge](https://api.iconify.design/mdi:microsoft-edge.svg) Edge 122+
+ ![Edge](https://api.iconify.design/mdi/microsoft-edge.svg) Edge 122+
 <br>
- ![Firefox](https://api.iconify.design/mdi:firefox.svg) Firefox 90+
+ ![Firefox](https://api.iconify.design/mdi/firefox.svg) Firefox 90+
 <br>
- ![Opera](https://api.iconify.design/mdi:opera.svg) Opera 108+
+ ![Opera](https://api.iconify.design/mdi/opera.svg) Opera 108+
 <br>
- ![Internet Explorer](https://api.iconify.design/mdi:microsoft-internet-explorer.svg) Internet
+ ![Internet Explorer](https://api.iconify.design/mdi/microsoft-internet-explorer.svg) Internet
 Explorer 11
 <br>
- ![Node.js](https://api.iconify.design/mdi:nodejs.svg) Node.js 20+
+ ![Node.js](https://api.iconify.design/mdi/nodejs.svg) Node.js 20+
 
 JScrewIt 3 drops compatibility with engines not supported by jQuery 4, including Internet Explorer 9
 and 10, the Android Stock Browser, and older Safari and Node.js versions.
