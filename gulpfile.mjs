@@ -1,12 +1,13 @@
-'use strict';
-
-const { dest, parallel, series, src, task } = require('gulp');
-const syncReadable                          = require('sync-readable');
+import { glob, readFile, rm, writeFile }     from 'node:fs/promises';
+import { join }                              from 'node:path';
+import { fileURLToPath }                     from 'node:url';
+import { styleText }                         from 'node:util';
+import { dest, parallel, series, src, task } from 'gulp';
+import syncReadable                          from 'sync-readable';
 
 async function bundle(inputOptions, outputFile, banner)
 {
-    const { parse }     = require('acorn');
-    const { rollup }    = require('rollup');
+    const [{ parse }, { rollup }] = await Promise.all([import('acorn'), import('rollup')]);
 
     const bundle = await rollup(inputOptions);
     const outputOptions = { banner, file: outputFile, format: 'iife' };
@@ -17,8 +18,6 @@ async function bundle(inputOptions, outputFile, banner)
     }
     catch (error)
     {
-        const { styleText } = require('node:util');
-
         console.error
         (styleText('red', 'The file \'%s\' is not a valid ECMAScript 5 script.'), outputFile);
         error.showStack = false;
@@ -28,16 +27,17 @@ async function bundle(inputOptions, outputFile, banner)
 
 async function bundleUI()
 {
-    const { nodeResolve } = require('@rollup/plugin-node-resolve');
+    const { nodeResolve } = await import('@rollup/plugin-node-resolve');
 
     const inputOptions = { input: 'src/ui/ui-main.js', plugins: [nodeResolve()] };
     await bundle(inputOptions, '.tmp-out/ui.js');
 }
 
+bundleUI.displayName = 'bundle-ui';
+
 async function createFileFromTemplate(createContextModuleId, templateSrcPath, outputPath)
 {
-    const { writeFile } = require('node:fs/promises');
-    const Handlebars    = require('handlebars');
+    const { default: Handlebars } = await import('handlebars');
 
     const promises = [import(createContextModuleId), readFileAsString(templateSrcPath)];
     const [{ default: createContext }, input] = await Promise.all(promises);
@@ -49,38 +49,43 @@ async function createFileFromTemplate(createContextModuleId, templateSrcPath, ou
 
 async function makeArt()
 {
-    const { promise } = require('art-js');
+    const { default: { promise } } = await import('art-js');
 
     await promise('.tmp-out', { art: { css: true, off: true, on: true }, esModule: true });
 }
 
-function makeWorker()
-{
-    const tap       = require('gulp-tap');
-    const uglify    = require('gulp-uglify');
+makeArt.displayName = 'make-art';
 
-    const stream =
-    src('src/ui/worker.js')
-    .pipe(uglify())
-    .pipe
-    (
-        tap
+const makeWorker =
+syncReadable
+(
+    async () =>
+    {
+        const [{ default: tap }, { default: uglify }] =
+        await Promise.all([import('gulp-tap'), import('gulp-uglify')]);
+
+        const stream =
+        src('src/ui/worker.js')
+        .pipe(uglify())
+        .pipe
         (
-            chunk =>
-            {
-                const str = `export default ${JSON.stringify(String(chunk.contents))};\n`;
-                chunk.contents = Buffer.from(str);
-            },
-        ),
-    )
-    .pipe(dest('.tmp-out'));
-    return stream;
-}
+            tap
+            (
+                chunk =>
+                {
+                    const str = `export default ${JSON.stringify(String(chunk.contents))};\n`;
+                    chunk.contents = Buffer.from(str);
+                },
+            ),
+        )
+        .pipe(dest('.tmp-out'));
+        return stream;
+    },
+);
+makeWorker.displayName = 'make-worker';
 
 function readFileAsString(inputPath)
 {
-    const { readFile } = require('node:fs/promises');
-
     const promise = readFile(inputPath, 'utf8');
     return promise;
 }
@@ -90,8 +95,6 @@ task
     'clean',
     async () =>
     {
-        const { glob, rm } = require('node:fs/promises');
-
         const patterns =
         [
             '.github/workflows/~*.yml',
@@ -143,9 +146,15 @@ task
     'bundle:lib',
     async () =>
     {
-        const { homepage, version } = require('./package.json');
-        const { nodeResolve }       = require('@rollup/plugin-node-resolve');
-        const cleanup               = require('rollup-plugin-cleanup');
+        const [{ nodeResolve }, { default: cleanup }, { default: { homepage, version } }] =
+        await Promise.all
+        (
+            [
+                import('@rollup/plugin-node-resolve'),
+                import('rollup-plugin-cleanup'),
+                import('./package.json', { with: { type: 'json' } }),
+            ],
+        );
 
         // Preserves all comments but `/*!` blocks, `global`, `eslint-disable` and `eslint-enable`
         // directives, and JSDoc blocks declaring dynamically imported types.
@@ -174,7 +183,9 @@ task
     {
         const [{ default: c8js }] =
         await Promise.all([import('c8js'), import('./test/patch-cov-source.js')]);
-        const mochaPath = require.resolve('mocha/bin/mocha');
+
+        const mochaURL = import.meta.resolve('mocha/bin/mocha');
+        const mochaPath = fileURLToPath(mochaURL);
         await c8js
         (
             mochaPath,
@@ -197,39 +208,45 @@ task
 task
 (
     'minify:lib',
-    () =>
-    {
-        const rename = require('gulp-rename');
-        const uglify = require('gulp-uglify');
-
-        const uglifyOpts =
+    syncReadable
+    (
+        async () =>
         {
-            compress:   { global_defs: { NO_DEBUG: true }, hoist_funs: true, passes: 4 },
-            mangle:     { properties: { regex: /^_/ } },
-            output:     { comments: (node, comment) => comment.pos === 0 },
-        };
-        const stream =
-        src('lib/jscrewit.js')
-        .pipe(uglify(uglifyOpts))
-        .pipe(rename({ extname: '.min.js' }))
-        .pipe(dest('lib'));
-        return stream;
-    },
+            const [{ default: rename }, { default: uglify }] =
+            await Promise.all([import('gulp-rename'), import('gulp-uglify')]);
+
+            const uglifyOpts =
+            {
+                compress:   { global_defs: { NO_DEBUG: true }, hoist_funs: true, passes: 4 },
+                mangle:     { properties: { regex: /^_/ } },
+                output:     { comments: (node, comment) => comment.pos === 0 },
+            };
+            const stream =
+            src('lib/jscrewit.js')
+            .pipe(uglify(uglifyOpts))
+            .pipe(rename({ extname: '.min.js' }))
+            .pipe(dest('lib'));
+            return stream;
+        },
+    ),
 );
 
 task
 (
     'minify:ui',
-    () =>
-    {
-        const uglify = require('gulp-uglify');
+    syncReadable
+    (
+        async () =>
+        {
+            const { default: uglify } = await import('gulp-uglify');
 
-        const stream =
-        src('.tmp-out/ui.js')
-        .pipe(uglify({ compress: { hoist_funs: true, passes: 3 } }))
-        .pipe(dest('ui'));
-        return stream;
-    },
+            const stream =
+            src('.tmp-out/ui.js')
+            .pipe(uglify({ compress: { hoist_funs: true, passes: 3 } }))
+            .pipe(dest('ui'));
+            return stream;
+        },
+    ),
 );
 
 task
@@ -282,8 +299,7 @@ task
     'make-spec-runner',
     async () =>
     {
-        const { glob, writeFile }   = require('node:fs/promises');
-        const Handlebars            = require('handlebars');
+        const { default: Handlebars } = await import('handlebars');
 
         async function getSpecs()
         {
@@ -310,9 +326,7 @@ task
     'make-workflows',
     async () =>
     {
-        const { glob, writeFile }   = require('node:fs/promises');
-        const { join }              = require('node:path');
-        const Handlebars            = require('handlebars');
+        const { default: Handlebars } = await import('handlebars');
 
         async function getTemplate()
         {
@@ -361,13 +375,12 @@ task
 // in the repository or in a distribution package.
 task
 (
-    'jsdoc',
+    'docs',
     syncReadable
     (
         async () =>
         {
-            const [{ rm }, { default: jsdoc }] =
-            await Promise.all([import('node:fs/promises'), import('gulp-jsdoc3')]);
+            const { default: jsdoc } = await import('gulp-jsdoc3');
 
             await rm('jsdoc', { force: true, recursive: true });
             const stream =
