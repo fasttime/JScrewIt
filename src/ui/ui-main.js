@@ -31,6 +31,62 @@ function destroyWorkerURL()
     workerURL = undefined;
 }
 
+// Hack for Internet Explorer.
+// When a text area gets the focus by any means other than a mouse click, Internet Explorer moves
+// the caret to the end of the text and scrolls it into view, whereas other browsers keep the
+// selection that the text area had when it lost the focus.
+// This restores the selection and the scrolling offsets of a text area when it gets the focus back,
+// unless its text has changed in the meantime: in that case, the caret is expected at the end of
+// the text in all browsers.
+function enableSelectionRestoration(textArea)
+{
+    function handleBeforeDeactivate()
+    {
+        state =
+        {
+            scrollLeft:     textArea.scrollLeft,
+            scrollTop:      textArea.scrollTop,
+            selectionEnd:   textArea.selectionEnd,
+            selectionStart: textArea.selectionStart,
+            value:          textArea.value,
+        };
+    }
+
+    function handleFocus()
+    {
+        if (state)
+        {
+            if (textArea.value === state.value)
+            {
+                textArea.setSelectionRange(state.selectionStart, state.selectionEnd);
+                textArea.scrollLeft = state.scrollLeft;
+                textArea.scrollTop = state.scrollTop;
+            }
+            state = undefined;
+        }
+    }
+
+    function handleMousedown()
+    {
+        state = undefined;
+    }
+
+    var state;
+
+    // The event beforedeactivate is only fired in Internet Explorer: unlike blur, it occurs while
+    // the selection of the text area is still intact.
+    if ('onbeforedeactivate' in textArea)
+    {
+        art
+        (
+            textArea,
+            art.on('beforedeactivate', handleBeforeDeactivate),
+            art.on('focus', handleFocus),
+            art.on('mousedown', handleMousedown)
+        );
+    }
+}
+
 function encode()
 {
     var output;
@@ -89,9 +145,19 @@ function handleCompInput()
     }
 }
 
-function handleInputAreaKeyUp(evt)
+function handleInputAreaBlur()
 {
-    if (evt.keyCode !== 9) // Tab
+    inputAreaKeyPressed = false;
+}
+
+function handleInputAreaKeyDown()
+{
+    inputAreaKeyPressed = true;
+}
+
+function handleInputAreaKeyUp()
+{
+    if (inputAreaKeyPressed)
         encodeAsync();
 }
 
@@ -99,39 +165,30 @@ function handleOutputAreaMouseDown(evt)
 {
     if (ignoreRepeatedMainMouseButtonEvent(evt))
     {
-        var outputLength = outputArea.value.length;
-        if (outputArea.selectionStart !== 0 || outputArea.selectionEnd !== outputLength)
-        {
-            outputArea.selectionStart = 0;
-            outputArea.selectionEnd = outputLength;
-            if ('scrollTopMax' in outputArea) // Hack for Firefox
+        // Firefox scrolls the end of the selection into view at the start of the next frame.
+        var scrollTop = outputArea.scrollTop;
+        outputArea.selectionStart = 0;
+        outputArea.selectionEnd = outputArea.value.length;
+        requestAnimationFrame
+        (
+            function ()
             {
-                var scrollTop = outputArea.scrollTop;
-                art
-                (
-                    outputArea,
-                    art.on
-                    (
-                        'scroll',
-                        function ()
-                        {
-                            outputArea.scrollTop = scrollTop;
-                        },
-                        { once: true }
-                    )
-                );
+                outputArea.scrollTop = scrollTop;
             }
-        }
+        );
     }
 }
 
 function handleReaderLoadEnd()
 {
     loadFileButton.disabled = false;
-    var result = this.result;
-    if (result != null)
-        inputArea.value = result;
-    inputArea.oninput();
+    if (this.error)
+        updateError('The file could not be loaded.');
+    else
+    {
+        inputArea.value = this.result;
+        inputArea.oninput();
+    }
     inputArea.disabled = false;
 }
 
@@ -145,7 +202,16 @@ function handleRun()
     }
     catch (error)
     {
-        content = art('P', String(error));
+        var message;
+        try
+        {
+            message = String(error);
+        }
+        catch (stringError)
+        {
+            message = 'Error';
+        }
+        content = art('P', message);
     }
     if (value !== undefined)
     {
@@ -180,17 +246,7 @@ function handleRun()
             content = art('DIV', art('P', 'Evaluation result is ' + valueType + '.'));
     }
     if (content != null)
-    {
-        var runThisButton = this;
-        showModalBox
-        (
-            content,
-            function ()
-            {
-                runThisButton.focus();
-            }
-        );
-    }
+        showModalBox(content);
 }
 
 function handleWorkerMessage(evt)
@@ -216,9 +272,11 @@ function init()
 {
     document.querySelector('main>div').style.display = 'block';
     inputArea.value = inputArea.defaultValue;
+    enableSelectionRestoration(inputArea);
     art
     (
         outputArea,
+        enableSelectionRestoration,
         art.on('mousedown', handleOutputAreaMouseDown),
         art.on('mouseup', ignoreRepeatedMainMouseButtonEvent),
         art.on('input', updateStats)
@@ -248,6 +306,8 @@ function init()
     if (worker)
     {
         changeHandler = encodeAsync;
+        inputArea.onblur = handleInputAreaBlur;
+        inputArea.onkeydown = handleInputAreaKeyDown;
         encodeAsync();
     }
     else
@@ -263,7 +323,7 @@ function init()
         art
         (
             'INPUT',
-            { accept: '.js', style: { display: 'none' }, type: 'file' },
+            { accept: '.js,.cjs,.mjs', style: { display: 'none' }, type: 'file' },
             art.on('change', loadFile)
         );
         var openLoadFileDialog = HTMLElement.prototype.click.bind(loadFileInput);
@@ -310,8 +370,10 @@ function loadFile()
     var file = this.files[0];
     if (file)
     {
+        // In Safari, choosing the same file again does not fire a change event unless the input
+        // value is cleared first.
+        this.value = '';
         inputArea.disabled = true;
-        inputArea.value = '';
         loadFileButton.disabled = true;
         var reader = new FileReader();
         reader.addEventListener('loadend', handleReaderLoadEnd);
@@ -368,6 +430,7 @@ var Feature = JScrewIt.Feature;
 
 var currentFeature;
 var engineSelectionBox;
+var inputAreaKeyPressed;
 var jscrewitURL;
 var loadFileButton;
 var outOfSync;

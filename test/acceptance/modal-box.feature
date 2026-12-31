@@ -16,20 +16,20 @@ Feature: Modal box
   @appearance
   Scenario: Horizontal alignment
     Given a modal box
-    And the viewport is wider than 500px
+    And the viewport is at least 500px wide
     Then the modal box should be centered horizontally
     And the modal box should be 496px wide
 
   @appearance
   Scenario: Adaptive width
     Given a modal box
-    And the viewport is little less than 500px wide
+    And the viewport is narrower than 500px
     Then the modal box should have 2px margin from the left and right bounds of the viewport
 
   @appearance
   Scenario: Vertical alignment
     Given a modal box
-    And the viewport is at least 4px higher than the modal box
+    And the viewport is at least 4px taller than the modal box
     Then the modal box should be centered vertically
 
   @appearance
@@ -41,7 +41,7 @@ Feature: Modal box
   @appearance
   Scenario: Scrolling overlay
     Given a modal box
-    And the modal box is too high to show at once
+    And the modal box is too tall to show at once
     Then the user should be able to scroll the overlay vertically
 
   @interaction
@@ -50,17 +50,24 @@ Feature: Modal box
     Then the modal box should get the focus
 
   @interaction
+  Scenario: Replacement
+    Given a modal box
+    When another modal box pops up
+    Then the first modal box should close
+    And the second modal box should get the focus
+
+  @interaction
   Scenario: Tab navigation
     Given a modal box
     And a standard keyboard
     When the user presses the tab key until the modal box gets the focus back
-    Then the focus should never move to an overlayed element
+    Then the focus should not move to an overlaid element
 
   @interaction
   Scenario: Focus lock
     Given a modal box
-    When the user clicks/taps any overlayed element
-    Then the focus should never move to an overlayed element
+    When the user clicks/taps any overlaid element
+    Then the focus should not move to an overlaid element
 
   @interaction
   Scenario Outline: Closing by enter or esc key
@@ -73,6 +80,14 @@ Feature: Modal box
       | key   |
       | enter |
       | esc   |
+
+@interaction
+Scenario: No closing by a held enter key
+  Given a standard keyboard
+  And a button that opens a modal box has the focus
+  When the user presses enter without releasing it
+  Then a modal box should pop up
+  And the modal box should stay open while the key is held
 
   @interaction
   Scenario: Closing with the "OK" button

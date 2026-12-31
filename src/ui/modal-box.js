@@ -4,15 +4,13 @@ import art              from '../../.tmp-out/art';
 import createButton     from './button';
 import { setTabindex }  from './tabindex';
 
-export default function showModalBox(content, callback)
+export default function showModalBox(content)
 {
     function close()
     {
-        var body = document.body;
-        body.removeChild(overlay);
-        art(body, art.off('keydown', handleKeydown), art.off('focus', handleFocus, true));
-        if (callback !== undefined)
-            callback();
+        remove();
+        if (previousActiveElement)
+            previousActiveElement.focus();
     }
 
     function grabFocus()
@@ -29,7 +27,7 @@ export default function showModalBox(content, callback)
     function handleKeydown(evt)
     {
         var keyCode = evt.keyCode;
-        if (keyCode === 13 || keyCode === 27) // Enter, Esc
+        if ((keyCode === 13 || keyCode === 27) && !evt.repeat) // Enter, esc
         {
             var activeElement = document.activeElement;
             if (activeElement.contains(focusableContainer) || !activeElement.contains(evt.target))
@@ -38,6 +36,15 @@ export default function showModalBox(content, callback)
                 evt.preventDefault();
             }
         }
+    }
+
+    function remove()
+    {
+        var body = document.body;
+        body.removeChild(overlay);
+        art(body, art.off('keydown', handleKeydown), art.off('focus', handleFocus, true));
+        removeCurrentModalBox = undefined;
+        return previousActiveElement;
     }
 
     var BOX_BORDER_RADIUS   = 23;
@@ -119,6 +126,9 @@ export default function showModalBox(content, callback)
             )
         )
     );
+    var previousActiveElement =
+    removeCurrentModalBox ? removeCurrentModalBox() : document.activeElement;
+    removeCurrentModalBox = remove;
     art
     (document.body, overlay, art.on('focus', handleFocus, true), art.on('keydown', handleKeydown));
     setTimeout(grabFocus);
@@ -126,3 +136,5 @@ export default function showModalBox(content, callback)
 
 art.css('#modalBox p:first-child', { 'margin-top': '0' });
 art.css('#modalBox p:last-child', { 'margin-bottom': '0' });
+
+var removeCurrentModalBox;

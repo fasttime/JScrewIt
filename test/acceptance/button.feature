@@ -41,18 +41,44 @@ Feature: Button
       | active  |
 
   @interaction
+  Scenario: Tab navigation after disabling
+    Given a focused button
+    And a standard keyboard
+    When the button is programmatically disabled
+    And the user presses the tab key
+    Then the focus should move to the first focusable element in the page
+
+  @interaction
+  Scenario: Focusing by mouse
+    Given a button
+    And a mouse
+    When the user presses any mouse button on the button
+    Then the button should have the focus
+
+  @interaction
   Scenario: Clicking by spacebar key
     Given a focused button
     And a standard keyboard
-    When the user releases the spacebar
+    When the user presses the spacebar
+    And the user releases the spacebar
     Then the button should click
+
+  @interaction
+  Scenario: No clicking by spacebar key pressed elsewhere
+    Given a button
+    And a standard keyboard
+    And another element has the focus
+    When the user presses the spacebar
+    And the user moves the focus to the button without releasing the spacebar
+    And the user releases the spacebar
+    Then the button should not click
 
   @interaction
   Scenario: Clicking by enter key
     Given a focused button
     And a standard keyboard
     When the user presses enter
-    Then the button should click
+    Then the button should click before the key is released
 
   @interaction
   Scenario: No disabled button clicking
@@ -65,6 +91,6 @@ Feature: Button
   Scenario: Sudden active window switch
     Given an active button
     And a standard keyboard
-    When the user presses Ctrl + T
+    When the user presses ctrl + T
     And the user switches back to the UI tab
     Then the button should not be active

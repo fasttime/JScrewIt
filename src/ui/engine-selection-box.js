@@ -1,9 +1,10 @@
 /* eslint-env browser */
 /* global JScrewIt */
 
-import art              from '../../.tmp-out/art';
-import showModalBox     from './modal-box';
-import { setTabindex }  from './tabindex';
+import art                      from '../../.tmp-out/art';
+import enableKeyboardActivation from './keyboard-activation';
+import showModalBox             from './modal-box';
+import { setTabindex }          from './tabindex';
 
 export default function createEngineSelectionBox()
 {
@@ -100,6 +101,7 @@ export default function createEngineSelectionBox()
             },
             '?',
             setTabindex,
+            enableKeyboardActivation,
             art.on('click', showHelp)
         );
         return questionMark;
@@ -139,24 +141,32 @@ export default function createEngineSelectionBox()
     function handleAllEngineChange()
     {
         var checked = allEngineInput.checked;
+        var changed = false;
         Array.prototype.forEach.call
         (
             engineVersionInputs,
             function (input)
             {
-                input.checked = checked;
+                if (input.checked !== checked)
+                {
+                    input.checked = checked;
+                    changed = true;
+                }
             }
         );
+        return changed;
     }
 
+    // In Internet Explorer, clicking an indeterminate checkbox clears the indeterminate state
+    // without firing a change event.
     function handleAllEngineChangeAsync()
     {
         setTimeout
         (
             function ()
             {
-                if (!allEngineInput.indeterminate)
-                    handleAllEngineChange();
+                if (!allEngineInput.indeterminate && handleAllEngineChange())
+                    updateStatus();
             }
         );
     }
@@ -199,7 +209,8 @@ export default function createEngineSelectionBox()
                 art('HR'),
                 art('DIV', webWorkerField, ' ', createQuestionMark(WEB_WORKER_HELP)),
                 art('DIV', forcedStrictModeField, ' ', createQuestionMark(FORCED_STRICT_MODE_HELP)),
-                art.on('change', updateStatus)
+                art.on('change', updateStatus),
+                art.on('input', stopPropagation)
             )
         );
         ENGINE_FAMILY_LIST.forEach
@@ -287,6 +298,11 @@ export default function createEngineSelectionBox()
         updateCurrentFeature();
     }
 
+    function stopPropagation(evt)
+    {
+        evt.stopPropagation();
+    }
+
     function updateCurrentFeature()
     {
         var Feature = JScrewIt.Feature;
@@ -303,7 +319,6 @@ export default function createEngineSelectionBox()
         (
             function (input)
             {
-                checkedCount++;
                 return Feature[input.featureName];
             }
         );

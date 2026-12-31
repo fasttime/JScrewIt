@@ -3,6 +3,7 @@
 // A large part of this code consists of hacks for Internet Explorer.
 
 import art                                          from '../../.tmp-out/art';
+import enableKeyboardActivation                     from './keyboard-activation';
 import { hasTabindex, removeTabindex, setTabindex } from './tabindex';
 
 export default function createButton(text)
@@ -32,31 +33,19 @@ export default function createButton(text)
             deactivate();
     }
 
-    function handleKeydown(evt)
-    {
-        if (evt.keyCode === 13) // Enter
-        {
-            button.click();
-            evt.preventDefault();
-        }
-    }
-
-    function handleKeyup(evt)
-    {
-        if (evt.keyCode === 32) // Space
-        {
-            button.click();
-            evt.preventDefault();
-        }
-    }
-
     function handleMousedown(evt)
     {
-        if (evt.button === 0 && !isDisabled() && !isActive())
+        if (!isDisabled())
         {
-            button.setCapture();
-            button.className = 'active button focusable';
-            setCaptureListeners('on');
+            // In Internet Explorer, pressing a mouse button on an unselectable element does not
+            // move the focus.
+            button.focus();
+            if (evt.button === 0 && !isActive())
+            {
+                button.setCapture();
+                button.className = 'active button focusable';
+                setCaptureListeners('on');
+            }
         }
     }
 
@@ -110,13 +99,14 @@ export default function createButton(text)
                 {
                     if (value)
                     {
+                        if (document.activeElement === button)
+                            resetFocus();
                         art(button, removeTabindex);
                         if (isActive())
                         {
                             document.releaseCapture();
                             setCaptureListeners('off');
                         }
-                        button.blur();
                     }
                     else
                         art(button, setTabindex);
@@ -128,19 +118,39 @@ export default function createButton(text)
             },
         },
         setTabindex,
+        enableKeyboardActivation,
         art.on('click', handleClick),
-        art.on('keydown', handleKeydown),
-        art.on('keyup', handleKeyup),
         art.on('mouseup', handleMouseup),
         art('SPAN', text),
         art('SPAN')
     );
-    if (button.setCapture) // setCapture is only defined in Internet Explorer.
+    // The event beforedeactivate only exists in Internet Explorer.
+    if ('onbeforedeactivate' in button)
     {
         button.firstChild.setAttribute('unselectable', 'on');
         art(button, art.on('mousedown', handleMousedown));
     }
     return button;
+}
+
+// Removes the focus from the focused element and makes the tab key start over from the beginning of
+// the document.
+// Chrome and Firefox keep the blurred element as the starting point for the tab key, unless another
+// element gets focused and blurred in its place.
+// Furthermore, Firefox falls back to the location of the document selection as soon as the value of
+// a text area changes, so the selection must be removed, too.
+function resetFocus()
+{
+    var body = document.body;
+    // The property scrollTopMax only exists in Firefox.
+    // Other browsers do not need this, and Internet Explorer throws an error if the selection is
+    // inside an element that has been hidden.
+    if ('scrollTopMax' in body)
+        getSelection().removeAllRanges();
+    body.setAttribute('tabindex', -1);
+    body.focus({ preventScroll: true });
+    body.blur();
+    removeTabindex(body);
 }
 
 art.css
