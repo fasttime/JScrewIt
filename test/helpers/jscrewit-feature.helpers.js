@@ -9,7 +9,7 @@
     {
         function emuIt(description, featureObj, fn)
         {
-            var conditionalIt = condition ? it : it.when;
+            var conditionalIt = condition ? it : it.when(condition);
             var test = conditionalIt(description, fn);
             var emuFeatureNames = getEmuFeatureNames(featureObj);
             if (!emuFeatureNames)

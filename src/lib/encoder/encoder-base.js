@@ -446,7 +446,7 @@ function resolveCharInNativeFunction(char, offset, getPaddingEntries, paddingShi
  * @param {string} char
  * The character to resolve: a string consisting of exactly one UTF-16 code unit.
  *
- * If this parameter is not a string of length 1, an error is thrown.
+ * If this parameter cannot be converted to a string of length 1, an error is thrown.
  *
  * @returns {AbstractSolution}
  * The solution of the shortest definition of the character supported by the features of this

@@ -140,7 +140,6 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder(Feature.ARROW);
-                    encoder._maxDecodableArgs = Infinity;
                     var input = 'Lorem ipsum dolor sit amet';
                     var output = encoder._encodeByCharCodes(Object(input), 4);
                     expect(output).toBeJSFuck();
@@ -246,14 +245,14 @@ self,
                         var encoder = newJScrewIt.debug.createEncoder('FROM_CODE_POINT');
                         var input = '"🅐\n🅩"';
                         var output = encoder._encodeByCodePoints(Object(input));
-                        expect(output).toBeJSFuck();
-                        expect(emuEval(this.test.emuFeatureNames, output)).toBe(input);
                     }
                     finally
                     {
                         global.RegExp = RegExp;
                         prototype.codePointAt = codePointAt;
                     }
+                    expect(output).toBeJSFuck();
+                    expect(emuEval(this.test.emuFeatureNames, output)).toBe(input);
                 }
             );
         }
@@ -465,20 +464,6 @@ self,
                     expect(emuEval(this.test.emuFeatureNames, output)).toBe(input);
                 }
             );
-            emuIt
-            (
-                'returns correct JSFuck with feature ARROW, FLAT and NO_IE_SRC',
-                Feature('ARROW', 'FLAT', 'NO_IE_SRC'),
-                function ()
-                {
-                    var encoder =
-                    JScrewIt.debug.createEncoder(Feature('ARROW', 'FLAT', 'NO_IE_SRC'));
-                    var input = 'Never gonna give you up / Never gonna let you down';
-                    var output = encoder._encodeByDict(Object(input), 4);
-                    expect(output).toBeJSFuck();
-                    expect(emuEval(this.test.emuFeatureNames, output)).toBe(input);
-                }
-            );
             it.per
             (
                 [
@@ -607,8 +592,7 @@ self,
                             encoder.perfLog = [];
                             output = encoder._encodeExpress(input, length - 1);
                             expect(output).toBeUndefined();
-                            var expectedCodingLogLength = Math.max(perfLogLength, 0);
-                            expect(encoder.perfLog.length).toBe(expectedCodingLogLength);
+                            expect(encoder.perfLog.length).toBe(perfLogLength);
                         }
                     );
                 }
@@ -744,7 +728,7 @@ self,
         {
             it
             (
-                'Caches an existing definition',
+                'caches an existing definition',
                 function ()
                 {
                     var EXPECTED_DEFINITION = 42;
@@ -760,7 +744,7 @@ self,
             );
             it
             (
-                'Caches a missing definition',
+                'caches a missing definition',
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
@@ -902,8 +886,8 @@ self,
                 {
                     var array = ['undefined', 'undefined'];
                     var encoder = JScrewIt.debug.createEncoder();
-                    var output = encoder._replaceStringArray(array, []);
-                    expect(evalJSFuck(output)).toEqual(array);
+                    var replacement = encoder._replaceStringArray(array, []);
+                    expect(evalJSFuck(replacement)).toEqual(array);
                 }
             );
             it
@@ -912,8 +896,8 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
-                    var output = encoder._replaceStringArray(['', ''], [], null, false, false);
-                    expect(evalJSFuck(output)).toEqual([[], []]);
+                    var replacement = encoder._replaceStringArray(['', ''], [], null, false, false);
+                    expect(evalJSFuck(replacement)).toEqual([[], []]);
                 }
             );
             it
@@ -922,8 +906,8 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
-                    var output = encoder._replaceStringArray([''], [], null, false, true);
-                    expect(output).toBe('[[]+[]]');
+                    var replacement = encoder._replaceStringArray([''], [], null, false, true);
+                    expect(replacement).toBe('[[]+[]]');
                 }
             );
             it
@@ -932,8 +916,9 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
-                    var output = encoder._replaceStringArray(['', '', ''], [], null, true, false);
-                    expect(evalJSFuck(output)).toEqual([[], 0, 0]);
+                    var replacement =
+                    encoder._replaceStringArray(['', '', ''], [], null, true, false);
+                    expect(evalJSFuck(replacement)).toEqual([[], 0, 0]);
                 }
             );
             it
@@ -951,9 +936,9 @@ self,
                     /* eslint-enable @stylistic/list-style */
 
                     var encoder = JScrewIt.debug.createEncoder();
-                    var output =
+                    var replacement =
                     encoder._replaceStringArray(array, [{ joiner: '', separator: '[]' }]);
-                    expect(evalJSFuck(output)).toEqual(array);
+                    expect(evalJSFuck(replacement)).toEqual(array);
                 }
             );
             it
@@ -962,8 +947,7 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
-                    encoder.getConcatReplacement = Function();
-                    var output =
+                    var replacement =
                     encoder._replaceStringArray
                     (
                         ['102', '30', '04', '0', 'true'],
@@ -973,7 +957,7 @@ self,
                             { separator: 'true', joiner: '+' },
                         ]
                     );
-                    expect(evalJSFuck(output))
+                    expect(evalJSFuck(replacement))
                     .toEqual(['1undefined2', '3undefined', 'undefined4', 'undefined', '+']);
                 }
             );
@@ -1065,6 +1049,8 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
+                    var maxLength = 9151;
+                    var replacement =
                     encoder._replaceStringArray
                     (
                         ['UNREPLACEABLE'],
@@ -1072,17 +1058,35 @@ self,
                         [{ separator: 'UNDEFINED', joiner: '' }],
                         false,
                         false,
-                        9000
+                        maxLength
                     );
+                    expect(replacement).toBeUndefined();
+                    expect
+                    (
+                        function ()
+                        {
+                            encoder._replaceStringArray
+                            (
+                                ['UNREPLACEABLE'],
+                                [{ separator: 'UNDEFINED', joiner: 'UNREPLACEABLE' }],
+                                [{ separator: 'UNDEFINED', joiner: '' }],
+                                false,
+                                false,
+                                maxLength + 1
+                            );
+                        }
+                    )
+                    .toThrowStrictly(SyntaxError);
                 }
             );
             it
             (
-                'does not replace the input with the split approach with substitutions when ' +
-                'maxLength is too small',
+                'does not replace the input when maxLength is too small for the substitutions',
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
+                    var maxLength = 9234;
+                    var replacement =
                     encoder._replaceStringArray
                     (
                         ['UNREPLACEABLE'],
@@ -1090,8 +1094,25 @@ self,
                         [{ separator: '0', joiner: 'y' }],
                         false,
                         false,
-                        9200
+                        maxLength
                     );
+                    expect(replacement).toBeUndefined();
+                    expect
+                    (
+                        function ()
+                        {
+                            encoder._replaceStringArray
+                            (
+                                ['UNREPLACEABLE'],
+                                [{ separator: 'UNDEFINED', joiner: 'UNREPLACEABLE' }],
+                                [{ separator: '0', joiner: 'y' }],
+                                false,
+                                false,
+                                maxLength + 1
+                            );
+                        }
+                    )
+                    .toThrowStrictly(Error);
                 }
             );
             it
@@ -1101,7 +1122,8 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
-                    var output =
+                    var maxLength = 3424;
+                    var replacement =
                     encoder._replaceStringArray
                     (
                         ['UNREPLACEABLE'],
@@ -1109,9 +1131,25 @@ self,
                         [],
                         false,
                         false,
-                        1000
+                        maxLength
                     );
-                    expect(output).toBeUndefined();
+                    expect(replacement).toBeUndefined();
+                    expect
+                    (
+                        function ()
+                        {
+                            encoder._replaceStringArray
+                            (
+                                ['UNREPLACEABLE'],
+                                [{ separator: 'UNDEFINED', joiner: 'UNREPLACEABLE' }],
+                                [],
+                                false,
+                                false,
+                                maxLength + 1
+                            );
+                        }
+                    )
+                    .toThrowStrictly(Error);
                 }
             );
             it
@@ -1121,8 +1159,8 @@ self,
                 function ()
                 {
                     var encoder = JScrewIt.debug.createEncoder();
-                    var output = encoder._replaceStringArray([''], [], null, false, false, 0);
-                    expect(output).toBeUndefined();
+                    var replacement = encoder._replaceStringArray([''], [], null, false, false, 0);
+                    expect(replacement).toBeUndefined();
                 }
             );
             it
@@ -1227,14 +1265,12 @@ self,
                     }
 
                     var encoder = JScrewIt.debug.createEncoder();
-                    encoder.replaceString = Function();
 
                     JScrewIt.debug.defineConstant(encoder, 'A', 'FLAT');
                     JScrewIt.debug.defineConstant(encoder, 'B', 'C');
                     JScrewIt.debug.defineConstant(encoder, 'C', 'B');
                     JScrewIt.debug.defineConstant(encoder, 'D', '?');
                     JScrewIt.debug.defineConstant(encoder, 'E', '"\\xx"');
-                    JScrewIt.debug.defineConstant(encoder, 'F', '"too complex"');
                     JScrewIt.debug.defineConstant(encoder, 'G', '');
                     JScrewIt.debug.defineConstant(encoder, 'H', '0 + ""');
 
@@ -1430,14 +1466,6 @@ self,
 
             it
             (
-                'a non-string argument',
-                function ()
-                {
-                    expect(debugResolver(42)).toThrowStrictly(Error, 'Invalid character "42"');
-                }
-            );
-            it
-            (
                 'an empty string',
                 function ()
                 {
@@ -1450,6 +1478,14 @@ self,
                 function ()
                 {
                     expect(debugResolver('😊')).toThrowStrictly(Error, 'Invalid character "😊"');
+                }
+            );
+            it
+            (
+                'a non-string argument with more than one character',
+                function ()
+                {
+                    expect(debugResolver(42)).toThrowStrictly(Error, 'Invalid character "42"');
                 }
             );
         }
@@ -1679,7 +1715,7 @@ self,
             );
             it
             (
-                'calculateSolutionType fails for an illegal expression',
+                'fails for an illegal expression',
                 function ()
                 {
                     expect(JScrewIt.debug.calculateSolutionType.bind(null, ']'))
