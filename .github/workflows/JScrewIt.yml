@@ -91,3 +91,67 @@ jobs:
         bun -e 'const { Feature } = require("#jscrewit");
         process.exit(Feature.AUTO.includes(Feature.BUN_1_5) ? 0 : 1);'
     - run: bun run test
+
+  # GitHub-hosted macOS runners are scarce. If a job does not get a runner at once, GitHub tries
+  # again after 5 and 10 minutes, and cancels the job after 15 minutes, making the run fail.
+  # To avoid waiting that long, this job cancels the run when a job has been waiting for a runner
+  # for one minute and all other jobs have succeeded. The workflow "Rerun unacquired jobs" then runs
+  # the cancelled jobs again.
+  # In the last attempt made by that workflow (same number as below), the run is not cancelled.
+  watchdog:
+
+    needs: build
+
+    if: github.run_attempt < 10
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      actions: write
+
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+    - name: Wait for runners
+      id: wait
+      run: |
+        run_url=repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+        while
+          # The only job in progress when it is time to cancel is this one.
+          verdict=$(
+            gh api "$run_url/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '
+              .jobs |
+              if
+                any(.[]; .status == "completed" and .conclusion != "success" and
+                .conclusion != "skipped")
+              then
+                "failed"
+              elif all(.[]; .status != "queued") then
+                "acquired"
+              elif
+                any(.[]; .status == "queued" and now - (.created_at | fromdateiso8601) >= 60) and
+                ([.[] | select(.status == "in_progress")] | length) == 1
+              then
+                "cancel"
+              else
+                "wait"
+              end
+            '
+          )
+          [ "$verdict" = wait ]
+        do
+          sleep 10
+        done
+        echo "verdict=$verdict" | tee -a "$GITHUB_OUTPUT"
+    # "Rerun unacquired jobs" recognizes a run cancelled by this job by the name of this step.
+    - name: Cancel run for lack of runners
+      if: steps.wait.outputs.verdict == 'cancel'
+      run: |
+        # The token of a pull request from a fork is not allowed to cancel the run.
+        if gh run cancel "$GITHUB_RUN_ID"
+        then
+          # Stay in this step until the cancellation takes effect.
+          sleep 60
+        fi
